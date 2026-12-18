@@ -4,8 +4,24 @@
   padding: 0;
 }
 
+:root {
+  --page-bg: #0f0f17;
+  --title: #7aa2f7;
+  --toggle-bg: #22223a;
+  --toggle-border: #3a3a5a;
+  --toggle-fg: #e0e0e0;
+}
+
+:root[data-theme="light"] {
+  --page-bg: #f2f4fa;
+  --title: #3d59a1;
+  --toggle-bg: #ffffff;
+  --toggle-border: #c5cae0;
+  --toggle-fg: #2a2a3a;
+}
+
 body {
-  background: #0f0f17;
+  background: var(--page-bg);
   color: #e0e0e0;
   font-family: system-ui, -apple-system, sans-serif;
   display: flex;
@@ -16,23 +32,50 @@ body {
   user-select: none;
 }
 
+.game-header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 16px;
+}
+
 .game-title {
   font-size: 32px;
   font-weight: 800;
   letter-spacing: 8px;
-  color: #7aa2f7;
-  margin-bottom: 16px;
-  padding-left: 8px; /* compensa el letter-spacing final para centrar */
+  color: var(--title);
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--toggle-bg);
+  color: var(--toggle-fg);
+  border: 1px solid var(--toggle-border);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  filter: brightness(0.95);
 }
 
 .wrapper {
   position: relative;
 }
 
+/* La sección del juego mantiene siempre el fondo oscuro, sin importar el tema */
 .game-container {
   display: flex;
   gap: 20px;
   align-items: flex-start;
+  background: #0f0f17;
+  padding: 20px;
+  border-radius: 8px;
 }
 
 #board {

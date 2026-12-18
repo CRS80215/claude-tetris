@@ -301,4 +301,31 @@ document.addEventListener('keydown', e => {
 
 restartBtn.addEventListener('click', init);
 
+// ---- Tema claro/oscuro (solo afecta la página; la sección del juego siempre es oscura) ----
+const THEME_KEY = 'tetris-theme';
+const themeBtn = document.getElementById('theme-toggle');
+
+function applyTheme(theme) {
+  const light = theme === 'light';
+  if (light) document.documentElement.setAttribute('data-theme', 'light');
+  else document.documentElement.removeAttribute('data-theme');
+  document.getElementById('theme-icon').textContent = light ? '☀️' : '🌙';
+  document.getElementById('theme-label').textContent = light ? 'Light' : 'Dark';
+  themeBtn.setAttribute('aria-pressed', String(light));
+}
+
+function savedTheme() {
+  try { return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark'; }
+  catch (e) { return 'dark'; }
+}
+
+themeBtn.addEventListener('click', () => {
+  const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+  applyTheme(next);
+  try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+  themeBtn.blur(); // evita que Space reactive el botón
+});
+
+applyTheme(savedTheme());
+
 init();
