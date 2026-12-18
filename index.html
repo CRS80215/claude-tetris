@@ -5,9 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tetris</title>
   <link rel="stylesheet" href="style.css" />
+  <script>
+    try {
+      if (localStorage.getItem('tetris-theme') === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
 </head>
 <body>
-  <h1 class="game-title">TETRIS</h1>
+  <header class="game-header">
+    <h1 class="game-title">TETRIS</h1>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Cambiar tema">
+      <span id="theme-icon" aria-hidden="true">🌙</span>
+      <span id="theme-label">Dark</span>
+    </button>
+  </header>
 
   <div class="wrapper">
     <div class="game-container">
