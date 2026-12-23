@@ -4,6 +4,7 @@ const COLS = 10;
 const ROWS = 20;
 const BLOCK = 30;
 
+// Paleta del skin Retro; las de los demás skins están en SKINS
 const COLORS = [
   null,
   '#4dd0e1', // I - cyan
@@ -160,18 +161,15 @@ function updateHUD() {
 
 function drawBlock(context, x, y, colorIndex, size, alpha) {
   if (!colorIndex) return;
-  const color = COLORS[colorIndex];
+  // save/restore: lo que cambie el skin (alpha, trazos...) no afecta a otros dibujos
+  context.save();
   context.globalAlpha = alpha ?? 1;
-  context.fillStyle = color;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
-  // highlight
-  context.fillStyle = 'rgba(255,255,255,0.12)';
-  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
-  context.globalAlpha = 1;
+  skin.drawCell(context, x * size + 1, y * size + 1, size - 2, skin.colors[colorIndex]);
+  context.restore();
 }
 
 function drawGrid() {
-  ctx.strokeStyle = '#22222e';
+  ctx.strokeStyle = skin.grid;
   ctx.lineWidth = 0.5;
   for (let c = 1; c < COLS; c++) {
     ctx.beginPath();
@@ -201,7 +199,7 @@ function draw() {
   for (let r = 0; r < current.shape.length; r++)
     for (let c = 0; c < current.shape[r].length; c++)
       if (current.shape[r][c])
-        drawBlock(ctx, current.x + c, gy + r, current.shape[r][c], BLOCK, 0.2);
+        drawBlock(ctx, current.x + c, gy + r, current.shape[r][c], BLOCK, skin.ghostAlpha);
 
   // current piece
   for (let r = 0; r < current.shape.length; r++)
@@ -331,5 +329,161 @@ themeBtn.addEventListener('click', () => {
 });
 
 applyTheme(savedTheme());
+
+// ---- Skins (apariencia de la sección del juego; el resto de colores está en style.css) ----
+// drawCell recibe la esquina y el lado del bloque en píxeles, ya sin el margen de la celda
+const SKIN_KEY = 'tetris-skin';
+const skinSelect = document.getElementById('skin-select');
+
+const SKINS = {
+  retro: { colors: COLORS, grid: '#22222e', ghostAlpha: 0.2, drawCell: drawRetroCell },
+  neon: {
+    colors: [null, '#00f0ff', '#fff01f', '#d53cff', '#39ff14', '#ff3158', '#3d7bff', '#ff8a1f', '#e6f1ff'],
+    grid: '#1c1c30',
+    ghostAlpha: 0.35,
+    drawCell: drawNeonCell,
+  },
+  pastel: {
+    colors: [null, '#a5dfe6', '#fbe59b', '#d6b8ea', '#b5e2b8', '#f7b2b7', '#b3c9f2', '#fccba0', '#c5c9d6'],
+    grid: '#eadfee',
+    ghostAlpha: 0.4,
+    drawCell: drawPastelCell,
+  },
+  pixel: {
+    colors: [null, '#29adff', '#ffd927', '#a84fc4', '#00c950', '#ff004d', '#5c74e0', '#ff9000', '#a3a7b0'],
+    grid: '#1b2340',
+    ghostAlpha: 0.3,
+    drawCell: drawPixelCell,
+  },
+};
+
+let skin = SKINS.retro;
+
+function drawRetroCell(context, px, py, side, color) {
+  context.fillStyle = color;
+  context.fillRect(px, py, side, side);
+  // highlight
+  context.fillStyle = 'rgba(255,255,255,0.12)';
+  context.fillRect(px, py, side, 4);
+}
+
+// shadowBlur es caro: cada bloque neon se dibuja una sola vez por color y tamaño, y luego se copia
+const NEON_GLOW = 10;
+const neonSprites = new Map();
+
+function neonSprite(color, side) {
+  const key = `${color}/${side}`;
+  if (!neonSprites.has(key)) {
+    const sprite = document.createElement('canvas');
+    sprite.width = sprite.height = side + NEON_GLOW * 2;
+    const sctx = sprite.getContext('2d');
+    sctx.strokeStyle = color;
+    sctx.lineWidth = 2;
+    sctx.shadowColor = color;
+    sctx.shadowBlur = NEON_GLOW;
+    sctx.strokeRect(NEON_GLOW + 2, NEON_GLOW + 2, side - 4, side - 4);
+    sctx.shadowBlur = 0;
+    sctx.globalAlpha = 0.35;
+    sctx.fillStyle = color;
+    sctx.fillRect(NEON_GLOW + 3, NEON_GLOW + 3, side - 6, side - 6);
+    neonSprites.set(key, sprite);
+  }
+  return neonSprites.get(key);
+}
+
+function drawNeonCell(context, px, py, side, color) {
+  context.drawImage(neonSprite(color, side), px - NEON_GLOW, py - NEON_GLOW);
+}
+
+function roundedPath(context, px, py, w, h, radius) {
+  context.beginPath();
+  context.moveTo(px + radius, py);
+  context.arcTo(px + w, py, px + w, py + h, radius);
+  context.arcTo(px + w, py + h, px, py + h, radius);
+  context.arcTo(px, py + h, px, py, radius);
+  context.arcTo(px, py, px + w, py, radius);
+  context.closePath();
+}
+
+function drawPastelCell(context, px, py, side, color) {
+  roundedPath(context, px, py, side, side, 8);
+  context.fillStyle = color;
+  context.fill();
+  // borde interior: separa el bloque del fondo claro
+  roundedPath(context, px + 0.75, py + 0.75, side - 1.5, side - 1.5, 7.25);
+  context.strokeStyle = 'rgba(90,70,110,0.35)';
+  context.lineWidth = 1.5;
+  context.stroke();
+  // brillo
+  roundedPath(context, px + 5, py + 4, side - 10, 5, 2.5);
+  context.fillStyle = 'rgba(255,255,255,0.55)';
+  context.fill();
+}
+
+// Textura de 7×7 "píxeles": + luz, - sombra, . color base
+const PIXEL_TEXTURE = [
+  '++++++-',
+  '+.....-',
+  '+.++.--',
+  '+.+.-.-',
+  '+..-..-',
+  '+.-...-',
+  '-------',
+];
+
+function drawPixelCell(context, px, py, side, color) {
+  const dot = side / PIXEL_TEXTURE.length;
+  context.fillStyle = color;
+  context.fillRect(px, py, side, side);
+  PIXEL_TEXTURE.forEach((row, r) => {
+    for (let c = 0; c < row.length; c++) {
+      if (row[c] === '.') continue;
+      context.fillStyle = row[c] === '+' ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.35)';
+      context.fillRect(px + c * dot, py + r * dot, dot, dot);
+    }
+  });
+}
+
+function applySkin(name) {
+  // keys() y no `in`: descarta también claves heredadas como "constructor"
+  const id = Object.keys(SKINS).includes(name) ? name : 'retro';
+  skin = SKINS[id];
+  document.documentElement.setAttribute('data-skin', id);
+  skinSelect.value = id;
+  // en pausa o game over el bucle está parado; antes de la primera partida no hay nada que dibujar
+  if (current) draw();
+  if (next) drawNext();
+}
+
+function savedSkin() {
+  try { return localStorage.getItem(SKIN_KEY); }
+  catch (e) { return null; }
+}
+
+skinSelect.addEventListener('change', () => {
+  applySkin(skinSelect.value);
+  try { localStorage.setItem(SKIN_KEY, skinSelect.value); } catch (e) {}
+  skinSelect.blur(); // evita que las flechas cambien el skin en vez de mover la pieza
+});
+
+// Si se abre con el ratón y se cierra sin cambiar de skin no hay `change` y el foco se queda en el
+// selector: la siguiente tecla lo suelta y llega al juego. Sin soporte de :open se supone abierto.
+let skinPointerFocus = false;
+skinSelect.addEventListener('pointerdown', () => { skinPointerFocus = true; });
+skinSelect.addEventListener('blur', () => { skinPointerFocus = false; });
+
+skinSelect.addEventListener('keydown', e => {
+  const closed = CSS.supports('selector(:open)') && !skinSelect.matches(':open');
+  if (skinPointerFocus && closed) {
+    e.preventDefault();
+    skinSelect.blur();
+    return;
+  }
+  // con el selector en uso las teclas son suyas: Space lo abre y P busca "Pastel", no juegan
+  e.stopPropagation();
+  if (e.code === 'Escape') skinSelect.blur();
+});
+
+applySkin(savedSkin());
 
 init();
