@@ -68,22 +68,23 @@ body {
   position: relative;
 }
 
-/* La sección del juego mantiene siempre el fondo oscuro, sin importar el tema */
+/* Los colores de la sección del juego dependen del skin, no del tema claro/oscuro */
 .game-container {
   display: flex;
   gap: 20px;
   align-items: flex-start;
-  background: #0f0f17;
+  background: var(--game-bg);
   padding: 20px;
-  border-radius: 8px;
+  border-radius: var(--game-radius);
+  box-shadow: var(--game-shadow);
 }
 
 #board {
   display: block;
-  border: 1px solid #2a2a3a;
-  background: #1a1a25;
-  border-radius: 4px;
-  box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+  border: 1px solid var(--board-border);
+  background: var(--board-bg);
+  border-radius: var(--board-radius);
+  box-shadow: var(--board-shadow);
 }
 
 /* ---- Panel lateral ---- */
@@ -104,7 +105,7 @@ body {
 .label {
   font-size: 10px;
   letter-spacing: 2px;
-  color: #555570;
+  color: var(--label-fg);
   font-weight: 600;
 }
 
@@ -112,15 +113,15 @@ body {
   font-family: 'Courier New', Courier, monospace;
   font-size: 26px;
   font-weight: 700;
-  color: #7aa2f7;
+  color: var(--value-fg);
   letter-spacing: 1px;
 }
 
 #next-canvas {
   display: block;
-  border: 1px solid #2a2a3a;
-  background: #1a1a25;
-  border-radius: 4px;
+  border: 1px solid var(--board-border);
+  background: var(--board-bg);
+  border-radius: var(--board-radius);
 }
 
 /* ---- Controles ---- */
@@ -133,20 +134,20 @@ body {
 
 .controls li {
   font-size: 12px;
-  color: #888;
+  color: var(--controls-fg);
   display: flex;
   align-items: center;
   gap: 4px;
 }
 
 kbd {
-  background: #22223a;
-  border: 1px solid #3a3a5a;
+  background: var(--kbd-bg);
+  border: 1px solid var(--kbd-border);
   border-radius: 3px;
   padding: 1px 6px;
   font-size: 11px;
   font-family: inherit;
-  color: #aaa;
+  color: var(--kbd-fg);
 }
 
 /* ---- Overlay ---- */
@@ -202,4 +203,93 @@ kbd {
 
 #restart-btn:hover {
   background: #9bbdff;
+}
+
+/* ---- Skins ---- */
+/* Retro: valores por defecto */
+:root {
+  --game-bg: #0f0f17;
+  --game-radius: 8px;
+  --game-shadow: none;
+  --board-bg: #1a1a25;
+  --board-border: #2a2a3a;
+  --board-radius: 4px;
+  --board-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+  --label-fg: #555570;
+  --value-fg: #7aa2f7;
+  --controls-fg: #888;
+  --kbd-bg: #22223a;
+  --kbd-border: #3a3a5a;
+  --kbd-fg: #aaa;
+}
+
+:root[data-skin="neon"] {
+  --game-bg: #000;
+  --game-shadow: 0 0 24px rgba(255, 43, 214, 0.45);
+  --board-bg: #000;
+  --board-border: #00f0ff;
+  --board-shadow: 0 0 16px rgba(0, 240, 255, 0.5);
+  --label-fg: #ff5ce1;
+  --value-fg: #00f0ff;
+  --controls-fg: #b8b8d0;
+  --kbd-bg: #12001a;
+  --kbd-border: #ff2bd6;
+  --kbd-fg: #ffb3f1;
+}
+
+:root[data-skin="pastel"] {
+  --game-bg: #fdf3f8;
+  --game-radius: 20px;
+  --game-shadow: 0 4px 24px rgba(107, 95, 128, 0.25);
+  --board-bg: #fffdfa;
+  --board-border: #e3d3e6;
+  --board-radius: 10px;
+  --board-shadow: none;
+  --label-fg: #75678c;
+  --value-fg: #7a4fa3;
+  --controls-fg: #6b5f80;
+  --kbd-bg: #f3e6f7;
+  --kbd-border: #d3bfdc;
+  --kbd-fg: #5c4f73;
+}
+
+/* Más opaco: detrás hay un fondo claro y el overlay debe seguir viéndose oscuro */
+:root[data-skin="pastel"] .overlay {
+  background: rgba(10, 10, 20, 0.88);
+  border-radius: var(--game-radius);
+}
+
+:root[data-skin="pixel"] {
+  --game-bg: #1d2b53;
+  --game-radius: 0;
+  --game-shadow: 0 0 0 4px #29366f;
+  --board-bg: #0b1021;
+  --board-border: #5a6ea8;
+  --board-radius: 0;
+  --board-shadow: none;
+  --label-fg: #a9b8e8;
+  --value-fg: #ffec27;
+  --controls-fg: #c2c3c7;
+  --kbd-bg: #0b1021;
+  --kbd-border: #5a6ea8;
+  --kbd-fg: #fff1e8;
+}
+
+.skin-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--title);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+#skin-select {
+  background: var(--toggle-bg);
+  color: var(--toggle-fg);
+  border: 1px solid var(--toggle-border);
+  border-radius: 999px;
+  padding: 6px 10px;
+  font: inherit;
+  cursor: pointer;
 }
