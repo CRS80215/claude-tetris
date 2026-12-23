@@ -203,3 +203,141 @@ kbd {
 #restart-btn:hover {
   background: #9bbdff;
 }
+
+/* ---- Records y pantalla de inicio ---- */
+.records {
+  width: 280px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.records[hidden],
+.record-form[hidden] {
+  display: none;
+}
+
+.records-title {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  color: #7aa2f7;
+}
+
+.record-notice {
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffd54f;
+}
+
+.record-notice:empty {
+  display: none;
+}
+
+.record-form {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.record-form input {
+  flex: 1;
+  min-width: 0;
+  background: #1a1a25;
+  color: #e0e0e0;
+  border: 1px solid #3a3a5a;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 14px;
+  user-select: text;
+}
+
+.records-list {
+  list-style: none;
+  width: 100%;
+  font-size: 14px;
+}
+
+.records-list li {
+  display: flex;
+  gap: 10px;
+  padding: 6px 10px;
+  color: #e0e0e0;
+  border-bottom: 1px solid #2a2a3a;
+}
+
+.records-list .record-player {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.records-list .record-score {
+  font-family: 'Courier New', Courier, monospace;
+  font-weight: 700;
+  color: #7aa2f7;
+}
+
+.records-list li.current {
+  background: rgba(255, 213, 79, 0.18);
+  border-radius: 4px;
+}
+
+.records-list li.current .record-player,
+.records-list li.current .record-score {
+  color: #ffd54f;
+}
+
+.records-list li.empty {
+  justify-content: center;
+  color: #aaa;
+}
+
+.records-marks {
+  font-size: 12px;
+  color: #aaa;
+}
+
+.records-reset {
+  background: none;
+  color: #aaa;
+  border: 1px solid #3a3a5a;
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.records-reset.confirm {
+  color: #e57373;
+  border-color: #e57373;
+}
+
+#play-btn,
+.record-form button {
+  background: #7aa2f7;
+  color: #0f0f17;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+#play-btn {
+  margin-top: 8px;
+  padding: 10px 28px;
+  letter-spacing: 1px;
+}
+
+#play-btn:hover,
+.record-form button:hover {
+  background: #9bbdff;
+}
