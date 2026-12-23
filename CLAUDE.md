@@ -18,12 +18,14 @@ There are no automated tests; verify changes by playing the game in a browser.
 
 ## Architecture (game.js)
 
-- **Global mutable state**: `board`, `current`, `next`, `score`, `lines`, `level`, `paused`, `gameOver`, `lastTime`, `dropAccum`, `dropInterval`, `animId` are module-level `let`s, all (re)initialised in `init()`. The restart button calls `init()` directly, so any new state must be reset there.
+- **Global mutable state**: `board`, `current`, `next`, `score`, `lines`, `level`, `baseLevel`, `paused`, `gameOver`, `lastTime`, `dropAccum`, `dropInterval`, `animId` are module-level `let`s, all (re)initialised in `init()`. The restart buttons call `init()` directly, so any new state must be reset there.
 - **Cell values double as color indices**: piece matrices in `PIECES` are filled with their type number (1–8: the 7 standard pieces plus type 8, the "tuerca", a 3×3 ring with an empty centre), `merge()` copies those values into `board`, and `drawBlock` looks them up in `COLORS`. `PIECES` and `COLORS` must stay the same length; `randomPiece()` draws from `PIECES.length - 1`, so a new piece only needs an entry in both.
 - **Collision is the single rule check**: `collide(shape, x, y)` is used for movement, rotation (with kicks `[0,-1,1,-2,2]` in `tryRotate`), ghost projection (`ghostY`), gravity, and game-over detection in `spawn()`. Cells above the board (`y < 0`) are allowed.
 - **Lock sequence**: `lockPiece()` → `merge()` → `clearLines()` (updates lines/score/level/`dropInterval`) → `spawn()` (promotes `next`, may call `endGame()`).
 - **Loop**: `loop(ts)` runs on `requestAnimationFrame`, accumulates `dt` into `dropAccum`, applies gravity when it exceeds `dropInterval`, then redraws everything. Pause/game-over stop it via `cancelAnimationFrame(animId)`; resuming resets `lastTime` and calls `loop` directly.
-- **Overlay** (`#overlay`) is shared by the PAUSA and GAME OVER states; its title/score text is set by `togglePause()` / `endGame()`.
+- **Level and speed**: `init()` copies the pause menu's start-level selector (1–10, not persisted) into `baseLevel`; `level = baseLevel + Math.floor(lines / 10)`, so changing the selector only affects the next game. `dropIntervalFor(level)` is the only place that computes `dropInterval`.
+- **Overlays**: `#overlay` is only for GAME OVER (text set by `endGame()`). `#pause-menu` is the pause dialog, opened/closed by `togglePause()` (P, Escape, Reanudar) and closed by `init()`.
+- **Input after a menu**: `activeKeys` holds the keys whose initial press reached the game; auto-repeat of any other key is ignored, so a key held while the menu closes does nothing until released and pressed again.
 
 ## Coupled constants
 
